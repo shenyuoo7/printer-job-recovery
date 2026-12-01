@@ -1,0 +1,32 @@
+[
+  {
+    "event": "dispatch",
+    "offset": 24,
+    "sha256": "2aa1b0a339ba314d1d01a6c7976634bf9a905577d6de919640581aa1b79be087"
+  },
+  {
+    "event": "read_error",
+    "offset": 28,
+    "sha256": "2aa1b0a339ba314d1d01a6c7976634bf9a905577d6de919640581aa1b79be087"
+  },
+  {
+    "event": "resume",
+    "offset": 28,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+    "event": "resume",
+    "offset": 28,
+    "sha256": "2aa1b0a339ba314d1d01a6c7976634bf9a905577d6de919640581aa1b79be087"
+  },
+  {
+    "event": "dispatch",
+    "offset": 28,
+    "sha256": "2aa1b0a339ba314d1d01a6c7976634bf9a905577d6de919640581aa1b79be087"
+  },
+  {
+    "event": "cancel",
+    "offset": 34,
+    "sha256": "2aa1b0a339ba314d1d01a6c7976634bf9a905577d6de919640581aa1b79be087"
+  }
+]
