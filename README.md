@@ -1,8 +1,28 @@
-# 桌面 3D 打印机任务控制固件
+# Prusa 打印机读盘中断与续打检查点验证系统
 
-操作者从 U 盘选取长时间打印任务，读盘异常或人为暂停后，需要知道机器停在哪一步、是否还能续打，以免重复走线或损坏工件。
+读取打印作业的 G-code 文件及指令派发日志，回放介质故障后的暂停和恢复过程。通过核对文件身份、字节位置与首条续发指令，定位错文件续打、跳行和重复派发。
 
-[代码、样例和运行方式](portfolio/README.md)
+**[查看核心源码 · `media_resume_audit.py`](media_resume_audit.py)**
 
-原工程 https://github.com/prusa3d/Prusa-Firmware-Buddy ，对应提交为 `b1043d68be188ad27ea72a14e160140e30e589f0`。
-需要原工程接口的用例，请检出此版本，将本仓库的 portfolio 目录放在其根目录，再按项目说明运行。
+[test_portfolio.py](test_portfolio.py) · [demo.gcode](demo.gcode) · [demo.json](demo.json)
+
+## 快速运行
+
+在本仓库根目录运行。环境要求：Python 3.11 或更高版本。
+
+```sh
+python media_resume_audit.py demo.gcode demo.json
+python -B -m unittest discover -s . -v
+```
+
+样例包含故障记录，诊断命令返回 1 表示检出了样例中的异常。
+
+## 验证范围
+
+合成日志中，第 3 个事件因文件摘要不符被拒，换回原文件后从字节偏移 28 的 G1 X5 续发。另以回归用例检出半行恢复和暂停期间派发。
+
+[输入格式、接口说明与更多用法](IMPLEMENTATION.md)
+
+## 接口与来源
+
+接口或数据格式参考 Prusa-Firmware-Buddy。[来源与对应版本](UPSTREAM.md)
