@@ -18,8 +18,4 @@ python -B -m unittest discover -s . -v
 
 - [查看核心源码 · media_resume_audit.py](project-extensions/printer-job-recovery/media_resume_audit.py)
 - [打印机固件](src) · [硬件与协议库](lib) · [固件测试](tests)
-- [接口、输入格式与示例](project-extensions/printer-job-recovery/IMPLEMENTATION.md)
-
-## 开源组件与许可
-
-Prusa Firmware Buddy 提供打印机固件与作业控制。 [Prusa Firmware Buddy 固定版本](https://github.com/prusa3d/Prusa-Firmware-Buddy/tree/b1043d68be188ad27ea72a14e160140e30e589f0) · [构建文档](README.upstream.md) · [许可说明](LICENSE.md)
+- [接口、输入格式与示例](project-extensions/printer-job-recovery/IMPLEMENTATION.md) · [Prusa Firmware Buddy 工程文档](README.upstream.md)
