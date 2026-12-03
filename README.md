@@ -1,21 +1,28 @@
 # Prusa 打印机读盘中断与续打检查点验证系统
 
-读取打印作业的 G-code 文件及指令派发日志，回放介质故障后的暂停和恢复过程。通过核对文件身份、字节位置与首条续发指令，定位错文件续打、跳行和重复派发。
+打印作业读盘中断后，恢复时有两个问题：换回的是否为原来的 G-code 文件，下一条指令是否正好从暂停位置开始。Prusa Buddy 固件负责打印作业和介质读取。离线校验程序把一份纯文本 G-code 与对应的派发日志对齐，逐条给出接受或拒绝结果，供固件联调时复查续打位置。
 
-## 检查续打后的第一条指令
+## 第三个事件为什么被拒绝
 
-运行环境为 Python 3.11 或更高版本。
+样例程序读取 [demo.gcode](project-extensions/printer-job-recovery/demo.gcode) 的原始字节并计算 SHA-256。日志里的偏移也是字节位置，文件开头的注释和换行都计入。
+
+| 事件顺序 | 日志操作 | 判定 |
+| --- | --- | --- |
+| 1–2 | 派发偏移 24 的 `G28`，在偏移 28 报告读错 | 已暂停，28 是下一条指令的位置 |
+| 3 | 请求从 28 恢复，文件摘要全为零 | 拒绝并记录 `media_mismatch`，检查点保留 |
+| 4–5 | 使用原文件摘要从 28 恢复，派发 `G1 X5` | 恢复成功，首条指令与检查点吻合 |
+| 6 | 取消作业 | 最终状态为 `cancelled` |
+
+## 怎样防止跳行和重复派发
+
+程序对普通派发与恢复分别检查。偏移必须落在文件开头或换行符之后；恢复需要同时满足暂停状态、文件摘要一致和偏移等于检查点。接受恢复后，第一次派发还要再核对一次偏移。这样，即使日志先报“已恢复”，后续跳过第一条指令仍能被发现。重复派发旧偏移、暂停期间派发和取消后继续上报也有各自的错误原因。
+
+## 回放日志
+
+在仓库根目录执行，需要 Python 3.10 或更新版本。样例故意保留一次错误恢复，报告 `violations` 中的 `event_index` 为 2（从零计数），回放退出码为 1。回归用例另行构造半行偏移和暂停期间派发。验证使用日志与文件，无需连接打印机。
 
 ```sh
 cd project-extensions/printer-job-recovery
-python media_resume_audit.py demo.gcode demo.json
-python -B -m unittest discover -s . -v
+python3 media_resume_audit.py demo.gcode demo.json
+python3 -m unittest discover -v
 ```
-
-合成日志中，第 3 个事件因文件摘要不符被拒，换回原文件后从字节偏移 28 的 G1 X5 续发。另以回归用例检出半行恢复和暂停期间派发。
-
-## 实现与文档
-
-- [查看核心源码 · media_resume_audit.py](project-extensions/printer-job-recovery/media_resume_audit.py)
-- [打印机固件](src) · [硬件与协议库](lib) · [固件测试](tests)
-- [接口、输入格式与示例](project-extensions/printer-job-recovery/IMPLEMENTATION.md) · [Prusa Firmware Buddy 工程文档](README.upstream.md)
